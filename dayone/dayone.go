@@ -1,18 +1,13 @@
-package main
+package dayone
 
 import (
+	"advent2026/reg"
+	"advent2026/util"
 	"bufio"
-	"flag"
 	"fmt"
 	"os"
 	"strconv"
 )
-
-func check(e error) {
-	if e != nil {
-		panic(e)
-	}
-}
 
 func printArray(a []string) {
 	for _, v := range a {
@@ -20,13 +15,18 @@ func printArray(a []string) {
 	}
 }
 
-func main() {
-	path := flag.String("path", "", "Path to file")
-	leastCommon := flag.Bool("least", false, "Least common search")
-	flag.Parse()
+type DayOne struct {
+}
 
-	file, err := os.Open(*path)
-	check(err)
+func init() {
+	reg.Register(1, func() reg.Day {
+		return DayOne{}
+	})
+}
+
+func (d DayOne) Run(path string, part int) string {
+	file, err := os.Open(path)
+	util.Check(err)
 
 	records := make([]map[string]int, 0, 1000)
 	scanner := bufio.NewScanner(file)
@@ -52,13 +52,13 @@ func main() {
 
 	results := make([]string, 0, 3)
 	max := len(records) - 1
-	if *leastCommon {
+	if part == 2 {
 		max = 0
 	}
 
 	for range 3 {
 		if len(records[max]) == 0 {
-			if *leastCommon {
+			if part == 2 {
 				max += 1
 			} else {
 				max -= 1
@@ -84,6 +84,5 @@ func main() {
 		answer *= numInt
 	}
 
-	fmt.Printf("Answer is %d", answer)
-
+	return strconv.Itoa(answer)
 }
