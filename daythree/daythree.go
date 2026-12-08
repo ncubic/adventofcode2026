@@ -1,15 +1,25 @@
 package daythree
 
 import (
-	"advent2026/reg"
-	"advent2026/util"
 	"bufio"
 	"fmt"
 	"os"
 	"strconv"
+
+	"advent2026/reg"
+	"advent2026/util"
 )
 
-type DayThree struct {
+type DayThree struct{}
+
+type Point struct {
+	x int
+	y int
+}
+
+type Line struct {
+	p1 Point
+	p2 Point
 }
 
 func init() {
@@ -53,7 +63,6 @@ func countSquares(i int, j int, l int, m [][]int8, ch chan int) {
 	count := 0
 
 	for c := 1; c <= l; c++ {
-		fmt.Printf(" c %d  l %d  \n", c, l)
 		if m[i][j+c] == 0 {
 			continue
 		}
@@ -66,33 +75,95 @@ func countSquares(i int, j int, l int, m [][]int8, ch chan int) {
 		count += 1
 	}
 
-	fmt.Printf("For i=%d j=%d count=%d\n", i, j, count)
-
 	ch <- count
-
 }
 
 func countRotatedSquares(i int, j int, m [][]int8, ch chan int) {
 	count := 0
 
-	for r := 1; c <= l; c++ {
-		fmt.Printf(" c %d  l %d  \n", c, l)
-		if m[i][j+c] == 0 {
-			continue
-		}
-		if len(m) <= (i+c) || m[i+c][j] == 0 {
-			continue
-		}
-		if m[i+c][j+c] == 0 {
-			continue
-		}
-		count += 1
+	if i == len(m)-1 {
+		ch <- 0
+		return
 	}
 
-	fmt.Printf("For i=%d j=%d count=%d\n", i, j, count)
+	p1 := Point{i, j}
+	for r := i + 1; r < len(m); r++ {
+		row := m[r]
+		for c := j + 1; c < len(row); c++ {
+			if c == j || row[c] == 0 {
+				continue
+			}
+
+			p2 := Point{r, c}
+			line := calculate(p1, p2, c, j)
+
+			if isValid(line.p1, m) && isValid(line.p2, m) {
+				count++
+			}
+		}
+	}
 
 	ch <- count
+}
 
+func calculate(p1 Point, p2 Point, c int, j int) Line {
+	if c > j {
+		return calculateCounterClockwise(p1, p2)
+	} else {
+		return calculateClockwise(p1, p2)
+	}
+}
+
+func calculateClockwise(p1 Point, p2 Point) Line {
+	dx := p2.x - p1.x
+	dy := p2.y - p1.y
+
+	return Line{
+		p1: Point{
+			x: p2.x - dy,
+			y: p2.y + dx,
+		},
+		p2: Point{
+			x: p1.x - dy,
+			y: p1.y + dx,
+		},
+	}
+}
+
+func calculateCounterClockwise(p1 Point, p2 Point) Line {
+	dx := p2.x - p1.x
+	dy := p2.y - p1.y
+
+	return Line{
+		p1: Point{
+			x: p2.x + dy,
+			y: p2.y - dx,
+		},
+		p2: Point{
+			x: p1.x + dy,
+			y: p1.y - dx,
+		},
+	}
+}
+
+func isValid(p Point, m [][]int8) bool {
+	x := p.x
+	y := p.y
+
+	if x < 0 || x >= len(m) {
+		return false
+	}
+
+	row := m[x]
+	if y < 0 || y >= len(row) {
+		return false
+	}
+
+	if m[x][y] == 0 {
+		return false
+	}
+
+	return true
 }
 
 func (d DayThree) Run(path string, part int) string {
@@ -103,7 +174,7 @@ func (d DayThree) Run(path string, part int) string {
 	count := 0
 
 	for i, row := range m {
-		for j, _ := range row {
+		for j := range row {
 			if m[i][j] == 0 || j == len(row)-1 {
 				continue
 			}
@@ -113,7 +184,7 @@ func (d DayThree) Run(path string, part int) string {
 			count++
 
 			if part == 2 {
-				go countRotatedSquares(i, j, l, m, ch)
+				go countRotatedSquares(i, j, m, ch)
 				count++
 			}
 		}
