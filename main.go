@@ -3,6 +3,7 @@ package main
 import (
 	_ "advent2026/dayone"
 	_ "advent2026/daytwo"
+	_ "advent2026/daythree"
 	"advent2026/reg"
 	"flag"
 	"fmt"
